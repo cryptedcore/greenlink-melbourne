@@ -1,11 +1,13 @@
-<script setup></script>
-
 <template>
-  <h1>You did it!</h1>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
-</template>
+  <header>
+    <h1>GreenLink Melbourne</h1>
 
-<style scoped></style>
+    <nav>
+      <RouterLink to="/">Home</RouterLink>
+      <RouterLink to="/projects">Projects</RouterLink>
+      <RouterLink to="/volunteer">Volunteer</RouterLink>
+    </nav>
+  </header>
+
+  <RouterView />
+</template>
