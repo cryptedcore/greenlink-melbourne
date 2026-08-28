@@ -27,20 +27,27 @@ const projects = ref([
 </script>
 
 <template>
-  <main>
+  <main class="page">
     <h2>Urban Greening Projects</h2>
 
     <p>{{ projects.length }} projects available</p>
 
-    <section
-      v-for="project in projects"
-      :key="project.id"
-    >
-      <h3>{{ project.title }}</h3>
+    <div class="project-grid">
+      <article
+        v-for="project in projects"
+        :key="project.id"
+        class="project-card"
+      >
+        <h3>{{ project.title }}</h3>
 
-      <p>Location: {{ project.place }}</p>
-      <p>Category: {{ project.category }}</p>
-      <p>Date: {{ project.date }}</p>
-    </section>
+        <span class="category">
+          {{ project.category }}
+        </span>
+
+        <p><strong>Location:</strong> {{ project.place }}</p>
+
+        <p><strong>Date:</strong> {{ project.date }}</p>
+      </article>
+    </div>
   </main>
 </template>
