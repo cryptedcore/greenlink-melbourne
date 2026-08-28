@@ -1,10 +1,171 @@
+<script setup>
+import { ref } from 'vue'
+
+const fullName = ref('')
+const email = ref('')
+const selectedProject = ref('')
+const participants = ref(1)
+
+const errors = ref({})
+const successMessage = ref('')
+
+const validateForm = () => {
+  errors.value = {}
+  successMessage.value = ''
+
+  // Validation 1: required field + minimum length
+  if (fullName.value.trim() === '') {
+    errors.value.fullName = 'Full name is required.'
+  } else if (fullName.value.trim().length < 2) {
+    errors.value.fullName = 'Full name must contain at least 2 characters.'
+  }
+
+  // Validation 2: email format
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+  if (email.value.trim() === '') {
+    errors.value.email = 'Email address is required.'
+  } else if (!emailPattern.test(email.value)) {
+    errors.value.email = 'Please enter a valid email address.'
+  }
+
+  // Validation 3: project selection
+  if (selectedProject.value === '') {
+    errors.value.project = 'Please select a project.'
+  }
+
+  // Validation 4: numeric range
+  if (
+    participants.value < 1 ||
+    participants.value > 10 ||
+    !Number.isInteger(Number(participants.value))
+  ) {
+    errors.value.participants =
+      'Number of participants must be between 1 and 10.'
+  }
+
+  return Object.keys(errors.value).length === 0
+}
+
+const submitForm = () => {
+  if (validateForm()) {
+    successMessage.value =
+      `Thank you, ${fullName.value}! Your volunteer registration has been submitted.`
+
+    fullName.value = ''
+    email.value = ''
+    selectedProject.value = ''
+    participants.value = 1
+  }
+}
+</script>
+
 <template>
   <main>
     <h2>Volunteer With GreenLink</h2>
 
     <p>
-      Register your interest in local environmental volunteering
-      opportunities.
+      Register your interest in local environmental volunteering opportunities.
+    </p>
+
+    <form @submit.prevent="submitForm" novalidate>
+
+      <div>
+        <label for="fullName">Full Name</label>
+        <br />
+
+        <input
+          id="fullName"
+          v-model="fullName"
+          type="text"
+          placeholder="Enter your full name"
+        />
+
+        <p v-if="errors.fullName">
+          {{ errors.fullName }}
+        </p>
+      </div>
+
+      <br />
+
+      <div>
+        <label for="email">Email Address</label>
+        <br />
+
+        <input
+          id="email"
+          v-model="email"
+          type="email"
+          placeholder="Enter your email address"
+        />
+
+        <p v-if="errors.email">
+          {{ errors.email }}
+        </p>
+      </div>
+
+      <br />
+
+      <div>
+        <label for="project">Preferred Project</label>
+        <br />
+
+        <select
+          id="project"
+          v-model="selectedProject"
+        >
+          <option value="">
+            Select a project
+          </option>
+
+          <option value="Community Tree Planting">
+            Community Tree Planting
+          </option>
+
+          <option value="Native Habitat Restoration">
+            Native Habitat Restoration
+          </option>
+
+          <option value="Community Garden Working Bee">
+            Community Garden Working Bee
+          </option>
+        </select>
+
+        <p v-if="errors.project">
+          {{ errors.project }}
+        </p>
+      </div>
+
+      <br />
+
+      <div>
+        <label for="participants">
+          Number of Participants
+        </label>
+        <br />
+
+        <input
+          id="participants"
+          v-model.number="participants"
+          type="number"
+          min="1"
+          max="10"
+        />
+
+        <p v-if="errors.participants">
+          {{ errors.participants }}
+        </p>
+      </div>
+
+      <br />
+
+      <button type="submit">
+        Submit Registration
+      </button>
+    </form>
+
+    <p v-if="successMessage">
+      {{ successMessage }}
     </p>
   </main>
 </template>
