@@ -10,6 +10,7 @@
           <RouterLink to="/">Home</RouterLink>
           <RouterLink to="/projects">Projects</RouterLink>
           <RouterLink to="/volunteer">Volunteer</RouterLink>
+          <RouterLink to="/register">Register</RouterLink>
         </nav>
       </div>
     </header>
