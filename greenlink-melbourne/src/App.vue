@@ -7,10 +7,11 @@
         </RouterLink>
 
         <nav class="main-nav">
-          <RouterLink to="/">Home</RouterLink>
-          <RouterLink to="/projects">Projects</RouterLink>
-          <RouterLink to="/volunteer">Volunteer</RouterLink>
-          <RouterLink to="/register">Register</RouterLink>
+         <RouterLink to="/">Home</RouterLink>
+         <RouterLink to="/projects">Projects</RouterLink>
+         <RouterLink to="/volunteer">Volunteer</RouterLink>
+         <RouterLink to="/register">Register</RouterLink>
+         <RouterLink to="/login">Login</RouterLink>
         </nav>
       </div>
     </header>

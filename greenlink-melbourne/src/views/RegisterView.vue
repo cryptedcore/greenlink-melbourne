@@ -35,7 +35,42 @@ const registerUser = () => {
     return
   }
 
-  message.value = 'Registration details are valid.'
+  const savedUsers = localStorage.getItem('greenlinkUsers')
+
+  const users = savedUsers
+    ? JSON.parse(savedUsers)
+    : []
+
+  const normalisedEmail = email.value.trim().toLowerCase()
+
+  const existingUser = users.find((user) => {
+  return user.email === normalisedEmail
+})
+
+if (existingUser) {
+  message.value = 'An account with this email already exists.'
+  return
+}
+
+const newUser = {
+  fullName: fullName.value.trim(),
+  email: normalisedEmail,
+  password: password.value,
+  role: 'user'
+}
+
+users.push(newUser)
+
+
+
+localStorage.setItem('greenlinkUsers', JSON.stringify(users))
+
+  message.value = 'Account created successfully.'
+
+  fullName.value = ''
+  email.value = ''
+  password.value = ''
+  confirmPassword.value = ''
 }
 </script>
 
