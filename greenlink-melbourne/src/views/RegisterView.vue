@@ -1,4 +1,4 @@
-]<script setup>
+<script setup>
 import { ref } from 'vue'
 
 const fullName = ref('')
@@ -7,14 +7,36 @@ const password = ref('')
 const confirmPassword = ref('')
 const message = ref('')
 
-// Next step:
-// write the registration logic here yourself with guidance.
-// It will need to:
-// 1. validate the four fields
-// 2. check that passwords match
-// 3. check whether the email already exists
-// 4. save a new user
-// 5. display a success/error message
+const registerUser = () => {
+  message.value = ''
+
+  if (fullName.value.trim() === '') {
+    message.value = 'Full name is required.'
+    return
+  }
+
+  if (email.value.trim() === '') {
+    message.value = 'Email address is required.'
+    return
+  }
+
+  if (password.value === '') {
+    message.value = 'Password is required.'
+    return
+  }
+
+  if (password.value.length < 6) {
+    message.value = 'Password must contain at least 6 characters.'
+    return
+  }
+
+  if (password.value !== confirmPassword.value) {
+    message.value = 'Passwords do not match.'
+    return
+  }
+
+  message.value = 'Registration details are valid.'
+}
 </script>
 
 <template>
@@ -23,7 +45,7 @@ const message = ref('')
     <p>Register for a GreenLink Melbourne account.</p>
 
     <section class="form-panel">
-      <form class="volunteer-form">
+      <form class="volunteer-form" @submit.prevent="registerUser" novalidate>
         <div class="form-group">
           <label for="fullName">Full Name</label>
 
