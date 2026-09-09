@@ -8,7 +8,40 @@ const message = ref('')
 const loginUser = () => {
   message.value = ''
 
-  // We will add the actual account check next.
+  if (email.value.trim() === '') {
+    message.value = 'Email address is required.'
+    return
+  }
+
+  if (password.value === '') {
+    message.value = 'Password is required.'
+    return
+  }
+
+  const savedUsers = localStorage.getItem('greenlinkUsers')
+
+  const users = savedUsers
+    ? JSON.parse(savedUsers)
+    : []
+
+  const normalisedEmail = email.value.trim().toLowerCase()
+
+  const matchedUser = users.find((user) => {
+    return user.email === normalisedEmail && user.password === password.value
+  })
+
+  if (!matchedUser) {
+    message.value = 'Incorrect email or password.'
+    return
+  }
+
+
+  localStorage.setItem('greenlinkCurrentUser', JSON.stringify(matchedUser))
+
+  message.value = `Welcome, ${matchedUser.fullName}!`
+
+  email.value = ''
+  password.value = ''
 }
 </script>
 
@@ -18,11 +51,7 @@ const loginUser = () => {
     <p>Login to your GreenLink Melbourne account.</p>
 
     <section class="form-panel">
-      <form
-        class="volunteer-form"
-        @submit.prevent="loginUser"
-        novalidate
-      >
+      <form class="volunteer-form" @submit.prevent="loginUser" novalidate>
         <div class="form-group">
           <label for="email">Email Address</label>
 
