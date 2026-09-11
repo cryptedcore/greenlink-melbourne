@@ -26,6 +26,29 @@ const loginUser = () => {
 
   const normalisedEmail = email.value.trim().toLowerCase()
 
+  if (
+  normalisedEmail === 'admin@greenlink.test' &&
+  password.value === 'Admin123'
+) {
+  const adminUser = {
+    fullName: 'GreenLink Admin',
+    email: normalisedEmail,
+    role: 'admin'
+  }
+
+  localStorage.setItem(
+    'greenlinkCurrentUser',
+    JSON.stringify(adminUser)
+  )
+
+  message.value = `Welcome, ${adminUser.fullName}!`
+
+  email.value = ''
+  password.value = ''
+
+  return
+}
+
   const matchedUser = users.find((user) => {
     return user.email === normalisedEmail && user.password === password.value
   })
