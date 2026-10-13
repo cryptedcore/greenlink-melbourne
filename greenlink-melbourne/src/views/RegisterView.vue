@@ -43,6 +43,13 @@ const registerUser = () => {
 
   const normalisedEmail = email.value.trim().toLowerCase()
 
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+if (!emailPattern.test(normalisedEmail)) {
+  message.value = 'Please enter a valid email address.'
+  return
+}
+
   const existingUser = users.find((user) => {
   return user.email === normalisedEmail
 })
