@@ -1,5 +1,7 @@
 <script setup>
 import { ref } from 'vue'
+import { signInWithEmailAndPassword } from 'firebase/auth'
+import { auth } from '../firebase.js'
 
 const email = ref('')
 const password = ref('')
@@ -18,53 +20,19 @@ const loginUser = () => {
     return
   }
 
-  const savedUsers = localStorage.getItem('greenlinkUsers')
-
-  const users = savedUsers
-    ? JSON.parse(savedUsers)
-    : []
-
   const normalisedEmail = email.value.trim().toLowerCase()
 
-  if (
-  normalisedEmail === 'admin@greenlink.test' &&
-  password.value === 'Admin123'
-) {
-  const adminUser = {
-    fullName: 'GreenLink Admin',
-    email: normalisedEmail,
-    role: 'admin'
-  }
+  signInWithEmailAndPassword(auth, normalisedEmail, password.value)
+    .then((userCredential) => {
+      message.value = `Welcome, ${userCredential.user.email}!`
 
-  localStorage.setItem(
-    'greenlinkCurrentUser',
-    JSON.stringify(adminUser)
-  )
-
-  message.value = `Welcome, ${adminUser.fullName}!`
-
-  email.value = ''
-  password.value = ''
-
-  return
-}
-
-  const matchedUser = users.find((user) => {
-    return user.email === normalisedEmail && user.password === password.value
-  })
-
-  if (!matchedUser) {
-    message.value = 'Incorrect email or password.'
-    return
-  }
-
-
-  localStorage.setItem('greenlinkCurrentUser', JSON.stringify(matchedUser))
-
-  message.value = `Welcome, ${matchedUser.fullName}!`
-
-  email.value = ''
-  password.value = ''
+      email.value = ''
+      password.value = ''
+    })
+    .catch((error) => {
+      message.value = 'Unable to sign in. Check your email and password.'
+      console.error('Firebase sign-in error:', error.code)
+    })
 }
 </script>
 

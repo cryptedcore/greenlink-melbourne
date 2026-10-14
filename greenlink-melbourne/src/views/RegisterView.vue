@@ -1,5 +1,7 @@
 <script setup>
 import { ref } from 'vue'
+import { createUserWithEmailAndPassword } from 'firebase/auth'
+import { auth } from '../firebase.js'
 
 const fullName = ref('')
 const email = ref('')
@@ -35,11 +37,6 @@ const registerUser = () => {
     return
   }
 
-  const savedUsers = localStorage.getItem('greenlinkUsers')
-
-  const users = savedUsers
-    ? JSON.parse(savedUsers)
-    : []
 
   const normalisedEmail = email.value.trim().toLowerCase()
 
@@ -50,34 +47,18 @@ if (!emailPattern.test(normalisedEmail)) {
   return
 }
 
-  const existingUser = users.find((user) => {
-  return user.email === normalisedEmail
-})
+  createUserWithEmailAndPassword(auth, normalisedEmail, password.value)
+    .then(() => {
+      message.value = 'Account created successfully.'
 
-if (existingUser) {
-  message.value = 'An account with this email already exists.'
-  return
-}
-
-const newUser = {
-  fullName: fullName.value.trim(),
-  email: normalisedEmail,
-  password: password.value,
-  role: 'user'
-}
-
-users.push(newUser)
-
-
-
-localStorage.setItem('greenlinkUsers', JSON.stringify(users))
-
-  message.value = 'Account created successfully.'
-
-  fullName.value = ''
-  email.value = ''
-  password.value = ''
-  confirmPassword.value = ''
+      fullName.value = ''
+      email.value = ''
+      password.value = ''
+      confirmPassword.value = ''
+    })
+    .catch((error) => {
+      message.value = error.message
+    })
 }
 </script>
 
