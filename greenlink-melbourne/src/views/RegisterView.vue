@@ -1,15 +1,18 @@
 <script setup>
 import { ref } from 'vue'
 import { createUserWithEmailAndPassword } from 'firebase/auth'
-import { auth } from '../firebase.js'
+import { doc, setDoc } from 'firebase/firestore'
+import { auth, db } from '../firebase.js'
 
 const fullName = ref('')
 const email = ref('')
 const password = ref('')
 const confirmPassword = ref('')
 const message = ref('')
+const isRegistering = ref(false)
 
 const registerUser = () => {
+  if (isRegistering.value) return
   message.value = ''
 
   if (fullName.value.trim() === '') {
@@ -47,18 +50,45 @@ if (!emailPattern.test(normalisedEmail)) {
   return
 }
 
-  createUserWithEmailAndPassword(auth, normalisedEmail, password.value)
-    .then(() => {
-      message.value = 'Account created successfully.'
+  const submittedName = fullName.value.trim()
+isRegistering.value = true
 
-      fullName.value = ''
-      email.value = ''
-      password.value = ''
-      confirmPassword.value = ''
-    })
-    .catch((error) => {
-      message.value = error.message
-    })
+return createUserWithEmailAndPassword(
+  auth,
+  normalisedEmail,
+  password.value
+)
+  .then(async ({ user }) => {
+    try {
+      await setDoc(doc(db, 'users', user.uid), {
+        fullName: submittedName,
+        email: user.email,
+        role: 'user'
+      })
+    } catch (error) {
+      message.value =
+        'Your account was created, but your profile could not be saved. Please contact the administrator before registering again.'
+      console.error('Profile creation failed:', error.code)
+      return
+    }
+
+    message.value = 'Account and profile created successfully.'
+
+    fullName.value = ''
+    email.value = ''
+    password.value = ''
+    confirmPassword.value = ''
+  })
+  .catch((error) => {
+    message.value = error.code === 'auth/email-already-in-use'
+      ? 'An account with this email already exists. Please log in.'
+      : 'Unable to create your account. Please try again.'
+
+    console.error('Registration failed:', error.code)
+  })
+    .finally(() => {
+    isRegistering.value = false
+  })
 }
 </script>
 
@@ -113,9 +143,13 @@ if (!emailPattern.test(normalisedEmail)) {
           />
         </div>
 
-        <button class="primary-button" type="submit">
-          Create Account
-        </button>
+        <button
+  class="primary-button"
+  type="submit"
+  :disabled="isRegistering"
+>
+  {{ isRegistering ? 'Creating account…' : 'Create Account' }}
+</button>
       </form>
 
       <p v-if="message">

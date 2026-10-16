@@ -1,5 +1,7 @@
 <script setup>
 import { ref } from 'vue'
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore'
+import { auth, db } from '../firebase.js'
 
 const fullName = ref('')
 const email = ref('')
@@ -8,6 +10,8 @@ const participants = ref(1)
 
 const errors = ref({})
 const successMessage = ref('')
+const submitError = ref('')
+const isSubmitting = ref(false)
 
 const validateForm = () => {
   errors.value = {}
@@ -47,15 +51,57 @@ const validateForm = () => {
   return Object.keys(errors.value).length === 0
 }
 
-const submitForm = () => {
-  if (validateForm()) {
+const submitForm = async () => {
+  if (isSubmitting.value) return
+  submitError.value = ''
+
+  if (!validateForm()) return
+
+  const registration = {
+    fullName: fullName.value.trim(),
+    email: email.value.trim().toLowerCase(),
+    project: selectedProject.value,
+    participants: Number(participants.value)
+  }
+
+  isSubmitting.value = true
+
+  try {
+    await auth.authStateReady()
+    const user = auth.currentUser
+
+    if (!user) {
+      submitError.value =
+        'Please log in before submitting a volunteer registration.'
+      return
+    }
+
+    if (registration.email !== user.email) {
+      errors.value.email =
+        'Use the email address of your signed-in account.'
+      return
+    }
+
+    await addDoc(collection(db, 'volunteerRegistrations'), {
+      ...registration,
+      userId: user.uid,
+      createdAt: serverTimestamp()
+    })
+
     successMessage.value =
-      `Thank you, ${fullName.value}! Your volunteer registration has been submitted.`
+      'Thank you, ' + registration.fullName +
+      '! Your volunteer registration has been saved.'
 
     fullName.value = ''
     email.value = ''
     selectedProject.value = ''
     participants.value = 1
+  } catch (error) {
+    submitError.value =
+      'Unable to save your registration. Please check your connection and try again.'
+    console.error('Volunteer registration failed:', error.code)
+  } finally {
+    isSubmitting.value = false
   }
 }
 </script>
@@ -159,12 +205,17 @@ const submitForm = () => {
         </div>
 
         <button
-          class="primary-button"
-          type="submit"
-        >
-          Submit Registration
-        </button>
+  class="primary-button"
+  type="submit"
+  :disabled="isSubmitting"
+>
+  {{ isSubmitting ? 'Submitting…' : 'Submit Registration' }}
+</button>
+
       </form>
+      <p v-if="submitError" class="error-message" role="alert">
+  {{ submitError }}
+</p>
 
       <p
         v-if="successMessage"

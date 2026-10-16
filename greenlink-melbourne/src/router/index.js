@@ -6,6 +6,8 @@ import VolunteerView from '../views/VolunteerView.vue'
 import RegisterView from '../views/RegisterView.vue'
 import LoginView from '../views/LoginView.vue'
 import AdminView from '../views/AdminView.vue'
+import { auth, db } from '../firebase.js'
+import { doc, getDocFromServer } from 'firebase/firestore'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -52,24 +54,38 @@ const router = createRouter({
   ]
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   if (!to.meta.requiresAdmin) {
     return true
   }
 
-  const savedUser = localStorage.getItem('greenlinkCurrentUser')
+  try {
+    await auth.authStateReady()
 
-  if (!savedUser) {
-    return '/login'
-  }
+    const user = auth.currentUser
 
-  const currentUser = JSON.parse(savedUser)
+    if (!user) {
+      return '/login'
+    }
 
-  if (currentUser.role !== 'admin') {
+    const profile = await getDocFromServer(
+      doc(db, 'users', user.uid)
+    )
+
+    // Check that the account has not changed during the read.
+    if (auth.currentUser?.uid !== user.uid) {
+      return '/login'
+    }
+
+    if (!profile.exists() || profile.data().role !== 'admin') {
+      return '/'
+    }
+
+    return true
+  } catch (error) {
+    console.error('Unable to check admin access:', error.code)
     return '/'
   }
-
-  return true
 })
 
 export default router
