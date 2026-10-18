@@ -21,9 +21,9 @@ That GET response checks the deployment. It does not send an email or verify Sen
 | --- | --- | --- |
 | `SENDGRID_API_KEY` | Secret | The SendGrid credential with Mail Send permission; enter only in Cloudflare |
 | `SENDGRID_FROM_EMAIL` | Text or Secret | `greenlink@tanger74ing.me`, using the domain authenticated in SendGrid |
-| `ALLOWED_ORIGINS` | Text, optional | Comma-separated browser origins, without trailing slashes |
+| `ALLOWED_ORIGINS` | Text | `http://localhost:5173,http://127.0.0.1:5173,https://greenlink-melbourne-tanger74ing.pages.dev` |
 
-The default origins are `http://localhost:5173` and `http://127.0.0.1:5173`. When hosting Vue, set `ALLOWED_ORIGINS` to include the hosted site's exact origin as well. CORS restricts browsers; it does not replace authentication.
+The default origins are `http://localhost:5173` and `http://127.0.0.1:5173`. The production setting also includes the hosted Vue origin shown above. When changing the frontend hostname, update this exact origin without a trailing slash. CORS restricts browsers; it does not replace authentication.
 
 The Firebase project ID is the public project identifier already used by GreenLink: `greenlink-melbourne-a3-92680`. No Firebase service-account credential is needed.
 
