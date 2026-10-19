@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import InteractiveTable from '../components/InteractiveTable.vue'
+import ProjectMap from '../components/ProjectMap.vue'
 
 // Demonstration records: the first three reuse the original GreenLink projects.
 // ISO date strings also sort in calendar order in the table.
@@ -96,6 +97,8 @@ const submitRating = (project) => {
         :columns="columns"
       />
     </section>
+
+    <ProjectMap :projects="projects" />
 
     <section class="form-panel rating-panel" aria-labelledby="project-rating-heading">
       <h3 id="project-rating-heading">Rate a project</h3>
